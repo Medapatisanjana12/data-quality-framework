@@ -9,7 +9,7 @@ expectations:
 
   - expectation_type: expect_column_to_not_be_null
     kwargs:
-      column: age
+      column: salary
 
   - expectation_type: expect_column_values_to_be_unique
     kwargs:
@@ -39,3 +39,6 @@ expectations:
       column: age
       min_value: 20
       max_value: 40
+- expectation_type: expect_invalid_expectation
+  kwargs:
+    column: age
