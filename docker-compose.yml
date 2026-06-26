@@ -1,0 +1,23 @@
+version: "3.8"
+
+services:
+
+  validator:
+
+    build: .
+
+    container_name: data-validator
+
+    volumes:
+      - .:/app
+
+    command:
+      [
+        "run",
+        "--config",
+        "examples/config.yaml",
+        "--data",
+        "examples/users.csv",
+        "--output",
+        "validation_report.json"
+      ]
