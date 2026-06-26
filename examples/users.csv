@@ -1,0 +1,6 @@
+id,name,age,status,country
+1,Alice,23,active,India
+2,Bob,31,inactive,USA
+3,Charlie,,active,India
+4,David,28,active,Canada
+5,Eva,25,pending,India
