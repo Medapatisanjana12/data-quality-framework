@@ -11,9 +11,21 @@ class NotNullExpectation(BaseExpectation):
 
     def validate(self, df):
 
+        column = self.kwargs["column"]
+
+        if column not in df.columns:
+            return {
+                "success": False,
+                "expectation_type": self.expectation_type,
+                "kwargs": self.kwargs,
+                "observed_value": "Column not found"
+            }
+
+        null_count = df[column].isnull().sum()
+
         return {
-            "success": True,
+            "success": null_count == 0,
             "expectation_type": self.expectation_type,
             "kwargs": self.kwargs,
-            "observed_value": None
+            "observed_value": int(null_count)
         }
