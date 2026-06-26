@@ -1,7 +1,7 @@
 from .config_parser import load_config
 from .connectors.csv_connector import CSVConnector
 from .registry import EXPECTATION_REGISTRY
-
+from .report import ReportGenerator
 
 class ValidationEngine:
 
@@ -9,46 +9,57 @@ class ValidationEngine:
         self.config_path = config_path
         self.data_path = data_path
 
-    def run(self):
+     def run(self, output_path=None):
 
-        # Load configuration
-        config = load_config(self.config_path)
+    config = load_config(self.config_path)
 
-        # Load dataset
-        connector = CSVConnector(self.data_path)
-        df = connector.get_dataframe()
+    connector = CSVConnector(self.data_path)
 
-        results = []
+    df = connector.get_dataframe()
 
-        # Execute each expectation
-        for expectation in config["expectations"]:
+    results = []
 
-            expectation_type = expectation["expectation_type"]
-            kwargs = expectation["kwargs"]
+    for expectation in config["expectations"]:
 
-            try:
+        expectation_type = expectation["expectation_type"]
 
-                expectation_class = EXPECTATION_REGISTRY[expectation_type]
+        kwargs = expectation["kwargs"]
 
-                validator = expectation_class(**kwargs)
+        try:
 
-                result = validator.validate(df)
+            expectation_class = EXPECTATION_REGISTRY[expectation_type]
 
-            except Exception as e:
+            validator = expectation_class(**kwargs)
 
-                result = {
-                    "success": False,
-                    "expectation_type": expectation_type,
-                    "kwargs": kwargs,
-                    "observed_value": str(e)
-                }
+            result = validator.validate(df)
 
-            results.append(result)
+        except Exception as e:
 
-        overall_success = all(result["success"] for result in results)
+            result = {
+                "success": False,
+                "expectation_type": expectation_type,
+                "kwargs": kwargs,
+                "observed_value": str(e)
+            }
 
-        return {
-            "dataset_name": config.get("dataset_name", "Unknown Dataset"),
-            "overall_success": overall_success,
-            "results": results
-        }
+        results.append(result)
+
+    report = {
+        "dataset_name": config.get(
+            "dataset_name",
+            "Unknown Dataset"
+        ),
+        "overall_success": all(
+            result["success"] for result in results
+        ),
+        "results": results
+    }
+
+    if output_path:
+
+        ReportGenerator.generate(
+            report,
+            output_path
+        )
+
+    return report
